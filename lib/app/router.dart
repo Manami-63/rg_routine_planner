@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/home/presentation/home_screen.dart';
+import '../features/privacy/presentation/privacy_screen.dart';
 import '../features/routine_editor/presentation/routine_screen.dart';
 import '../features/routines/presentation/routines_screen.dart';
 import '../features/welcome/presentation/welcome_providers.dart';
@@ -11,6 +12,7 @@ abstract final class AppRoutes {
   static const home = '/';
   static const routines = '/routines';
   static const welcome = '/welcome';
+  static const privacy = '/privacy';
 
   /// The routine page, opened on [tab].
   static String routine(String routineId, [RoutineTab tab = RoutineTab.db]) =>
@@ -31,6 +33,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.home,
         builder: (context, state) => const HomeScreen(),
         routes: [
+          GoRoute(
+            path: 'privacy',
+            builder: (context, state) => const PrivacyScreen(),
+          ),
           // Nested routes give each screen a back button to its parent:
           // routine -> my routines -> home.
           GoRoute(

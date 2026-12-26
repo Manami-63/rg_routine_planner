@@ -45,6 +45,14 @@ class HomeScreen extends StatelessWidget {
                 label: const Text('How it works'),
               ),
             ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => context.push(AppRoutes.privacy),
+                icon: const Icon(Icons.privacy_tip_outlined),
+                label: const Text('Privacy Policy'),
+              ),
+            ),
           ],
         ),
       ),

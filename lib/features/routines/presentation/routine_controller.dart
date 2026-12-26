@@ -140,6 +140,34 @@ class RoutineController extends AsyncNotifier<Routine> {
   /// Saves now, e.g. to retry after a failure.
   void saveNow() => _save();
 
+  /// Saves any typing still waiting for a pause, and completes when every
+  /// save so far is done.
+  Future<void> flush() {
+    if (_pending != null) _save();
+    return _saveChain;
+  }
+
+  /// Shows the stored routine after it was replaced outside this controller
+  /// (a restored backup), so the next edit builds on that version. Sets the
+  /// state rather than rebuilding, because open widgets hold this notifier.
+  Future<void> reload() async {
+    try {
+      await future;
+    } on Object {
+      // It could not be opened before; it may be there now.
+      if (ref.mounted) ref.invalidateSelf();
+      return;
+    }
+    if (!ref.mounted) return;
+    final stored = await ref
+        .read(routineRepositoryProvider)
+        .fetchRoutine(routineId);
+    if (stored == null || !ref.mounted) return;
+    _debounce?.cancel();
+    _pending = null;
+    state = AsyncData(stored);
+  }
+
   void _update(Routine Function(Routine) change, {bool debounce = false}) {
     final updated = change(state.requireValue)
         .withUpdatedAt(DateTime.now().toUtc());
