@@ -5,7 +5,7 @@ enum PolicyPart { heading, paragraph, bullet }
 /// has no internet permission). The same text as `docs/privacy.html`, the
 /// web page for the stores: change both together (a test compares them).
 const privacyPolicy = <(PolicyPart, String)>[
-  (PolicyPart.paragraph, 'Effective 26 December 2026'),
+  (PolicyPart.paragraph, 'Effective 27 December 2026'),
   (
     PolicyPart.paragraph,
     'RG Routine Lab does not collect, store or share any of your '
@@ -75,6 +75,15 @@ const privacyPolicy = <(PolicyPart, String)>[
         "app's temporary storage until your device clears it or you "
         'uninstall the app. Files you receive from others are imported on '
         'your device.',
+  ),
+  (PolicyPart.heading, 'Sending feedback'),
+  (
+    PolicyPart.paragraph,
+    'Only when you tap Send feedback, the app opens your own email app '
+        "with a message to us, with the app version and your device's "
+        'system version filled in. You can change anything before sending, '
+        'and nothing is sent unless you send it yourself. We use what you '
+        'send only to answer you and to improve the app.',
   ),
   (PolicyPart.heading, 'Children'),
   (
