@@ -49,8 +49,11 @@ extension DbRoutineEditing on RoutineController {
     DbElementOptions options = DbElementOptions.none,
   ]) => updateDb((db) => db.withElementReplacedAt(index, element, options));
 
-  void removeElementAt(int index) =>
-      updateDb((db) => db.withElementRemovedAt(index));
+  /// Removes the element at [index] with its options, time and cell, and
+  /// returns an undo (see `RoutineController.updateUndoable`).
+  void Function() removeElementAt(int index) => updateUndoable(
+    (routine) => routine.withDb(routine.db.withElementRemovedAt(index)),
+  );
 
   /// Moves an element to another place in the performance order.
   void moveElement(int from, int to) =>
@@ -70,7 +73,11 @@ extension DbRoutineEditing on RoutineController {
   void replaceRiskAt(int index, RiskElement risk) =>
       updateDb((db) => db.withRiskReplacedAt(index, risk));
 
-  void removeRiskAt(int index) => updateDb((db) => db.withRiskRemovedAt(index));
+  /// Removes the risk at [index] with its time and cell, and returns an
+  /// undo.
+  void Function() removeRiskAt(int index) => updateUndoable(
+    (routine) => routine.withDb(routine.db.withRiskRemovedAt(index)),
+  );
 
   /// Moves a risk to another place in the performance order. Which risks
   /// count can change, because the first N count.

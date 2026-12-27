@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/scoring/score.dart';
 import '../../../../core/widgets/message_view.dart';
+import '../../../../core/widgets/undo_snack_bar.dart';
 import '../../../../core/widgets/value_badge.dart';
 import '../../../routines/presentation/routine_controller.dart';
 import '../../domain/da_element.dart';
@@ -121,7 +122,11 @@ class DaListSection extends ConsumerWidget {
                 IconButton(
                   tooltip: 'Remove DA ${index + 1}',
                   icon: const Icon(Icons.remove_circle_outline),
-                  onPressed: () => controller.removeDaAt(index),
+                  onPressed: () => showUndoSnackBar(
+                    context,
+                    message: 'Removed DA ${index + 1}',
+                    undo: controller.removeDaAt(index),
+                  ),
                 ),
                 ReorderableDragStartListener(
                   index: index,

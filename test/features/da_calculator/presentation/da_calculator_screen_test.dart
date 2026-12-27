@@ -314,6 +314,18 @@ void main() {
     expect(find.text('Test Roll'), findsNothing);
     expect(find.textContaining('Manual value'), findsOneWidget);
 
+    expect(find.text('Removed DA 1'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Test Roll'), findsOneWidget);
+    // The snack bar goes away by itself.
+    await tester.tap(find.byTooltip('Remove DA 1'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsNothing);
+    expect(find.text('Test Roll'), findsNothing);
+
     await chooseMenuItem(tester, 'Clear DA');
     await tapText(tester, 'Clear');
     expect(find.text('No DA yet'), findsOneWidget);

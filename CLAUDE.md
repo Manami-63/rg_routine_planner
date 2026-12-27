@@ -258,6 +258,10 @@ Feature-first: `lib/features/<feature>/{domain,data,presentation}`.
   on dispose, and reports `routineSaveStatusProvider(id)`. Automatic retry
   is off; screens offer a manual Retry. DB and DA widgets take a
   `routineId`.
+- Removing a DB, R or DA offers Undo for 5 s (`showUndoSnackBar` in
+  `lib/core/widgets/`): the remove helpers return the undo from
+  `RoutineController.updateUndoable`, which puts the whole routine back
+  (times, cells, options) and does nothing once anything else changed it.
 - Repository tests use `AppDatabase(NativeDatabase.memory())`. Widget and
   controller tests use `FakeRoutineRepository` (Drift's live queries leave
   timers that widget tests reject). `pumpDbCalculator` in

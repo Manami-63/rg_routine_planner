@@ -169,4 +169,38 @@ void main() {
     expect(routine.name, 'Hoop');
     expect(routine.level, figSenior);
   });
+
+  test('undoing a removal puts the element back with its time', () async {
+    final controller = await load();
+    controller
+      ..addElement(testJump)
+      ..addElement(testBalance)
+      ..updateDb((db) => db.withElementTimeAt(0, const Duration(seconds: 4)));
+
+    final undo = controller.removeElementAt(0);
+    await settle();
+    expect(repository.routines[testRoutineId]!.db.elements, [testBalance]);
+
+    undo();
+    await settle();
+    final saved = repository.routines[testRoutineId]!.db;
+    expect(saved.elements, [testJump, testBalance]);
+    expect(saved.elementTimes.first, const Duration(seconds: 4));
+  });
+
+  test('an undo does nothing once the routine changed again', () async {
+    final controller = await load();
+    controller
+      ..addElement(testJump)
+      ..addElement(testBalance);
+
+    final undo = controller.removeElementAt(0);
+    controller.updateNotes('Changed after');
+    undo();
+    await settle();
+
+    final routine = container.read(routineProvider(testRoutineId));
+    expect(routine.db.elements, [testBalance]);
+    expect(routine.notes, 'Changed after');
+  });
 }

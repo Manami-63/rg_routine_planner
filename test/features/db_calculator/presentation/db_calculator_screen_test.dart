@@ -63,6 +63,26 @@ void main() {
     expect(subtotalText(tester), '0.10');
   });
 
+  testWidgets('Undo puts a removed element back in its place', (tester) async {
+    await pumpScreen(tester);
+
+    await addFromCatalogue(tester, 'Test Jump');
+    await addFromCatalogue(tester, 'Test Rotation');
+    await tester.tap(find.byTooltip('Remove Test Jump'));
+    await tester.pumpAndSettle();
+    expect(find.text('Removed Test Jump'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+
+    expect(find.byTooltip('Remove Test Jump'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byTooltip('Remove Test Jump')).dy,
+      lessThan(tester.getTopLeft(find.byTooltip('Remove Test Rotation')).dy),
+    );
+    expect(subtotalText(tester), '0.40');
+  });
+
   testWidgets('clear all asks for confirmation and empties the routine', (
     tester,
   ) async {
@@ -288,6 +308,12 @@ void main() {
 
       expect(find.text('No risks yet'), findsOneWidget);
       expect(subtotalText(tester), '0.00');
+
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Undo'));
+      await tester.pump();
+      expect(find.byTooltip('Remove risk 1'), findsOneWidget);
+      expect(subtotalText(tester), '0.20');
     });
 
     testWidgets('subtotal combines body difficulties and risks', (
