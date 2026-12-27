@@ -228,6 +228,13 @@ Feature-first: `lib/features/<feature>/{domain,data,presentation}`.
 - Privacy policy (`features/privacy/`, `/privacy`, opened from Home): the
   same text as `docs/privacy.html`; change both together (a test compares
   them).
+- Send feedback (`features/feedback/`, Home): opens a `mailto:` to the
+  support address with the app version and system filled in
+  (`feedbackEmail`; url_launcher, package_info_plus); the user sends it
+  from their email app, so the app itself sends nothing. Without an email
+  app it shows the address with Copy. Tests override
+  `emailLauncherProvider`, `appVersionProvider` and
+  `systemDescriptionProvider`.
 - Welcome (`features/welcome/`): `WelcomeScreen` (`/welcome`) shows the
   intro video (`IntroVideo`, video_player, `assets/videos/intro.mp4`,
   muted and looping; an icon while the file is missing or cannot play;

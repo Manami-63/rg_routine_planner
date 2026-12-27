@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
+import '../../feedback/presentation/send_feedback.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
@@ -51,6 +53,14 @@ class HomeScreen extends StatelessWidget {
                 onPressed: () => context.push(AppRoutes.privacy),
                 icon: const Icon(Icons.privacy_tip_outlined),
                 label: const Text('Privacy Policy'),
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => sendFeedback(context, ref),
+                icon: const Icon(Icons.mail_outline),
+                label: const Text('Send feedback'),
               ),
             ),
           ],
