@@ -7,6 +7,7 @@ import '../../music/domain/routine_music.dart';
 import '../../music/presentation/music_providers.dart';
 import '../domain/routine_file.dart';
 import 'routine_actions.dart';
+import 'routine_controller.dart';
 import 'routine_providers.dart';
 
 /// Offers every routine as one backup file ([RoutineFile.backupHeader]),
@@ -110,7 +111,8 @@ Future<bool?> _askIncludeMusic(BuildContext context, int tracks, int bytes) {
 /// is added with its id and dates; one that is here is replaced only if
 /// the backup's version was edited later, so restoring never loses newer
 /// work. A routine without music in the backup keeps the music it has
-/// here. Reports what happened, also when it stops part way.
+/// here. A routine whose page is open is saved first and then shows the
+/// restored version. Reports what happened, also when it stops part way.
 Future<void> restoreBackup(
   WidgetRef ref,
   StreamIterator<String> lines, {
@@ -119,6 +121,15 @@ Future<void> restoreBackup(
 }) async {
   final repository = ref.read(routineRepositoryProvider);
   final library = ref.read(musicLibraryProvider);
+  // Not `ref`: the screen may close while a long backup is restored.
+  final container = ProviderScope.containerOf(ref.context, listen: false);
+  RoutineController? openController(String id) {
+    final provider = routineControllerProvider(id);
+    return container.exists(provider)
+        ? container.read(provider.notifier)
+        : null;
+  }
+
   var added = 0, updated = 0, kept = 0;
   messenger.showSnackBar(
     SnackBar(
@@ -133,6 +144,7 @@ Future<void> restoreBackup(
       if (lines.current.trim().isEmpty) continue;
       final decoded = RoutineFile.decodeBackupLine(lines.current);
       final backedUp = decoded.routine;
+      await openController(backedUp.id)?.flush();
       final existing = await repository.fetchRoutine(backedUp.id);
       if (existing != null && !backedUp.updatedAt.isAfter(existing.updatedAt)) {
         kept++;
@@ -154,6 +166,8 @@ Future<void> restoreBackup(
         if (stored != null) await deleteMusicQuietly(library, stored);
         rethrow;
       }
+      // Before the old music is deleted, so an open page lets go of it.
+      await openController(backedUp.id)?.reload();
       if (existing == null) {
         added++;
       } else {

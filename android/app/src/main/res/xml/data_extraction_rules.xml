@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later. Google's cloud backup allows 25 MB per app, which
+     a few tracks would fill, so the music (MusicLibrary's folder) is left
+     out and the routines are still backed up. Moving to a new phone directly
+     (device transfer) has no such limit and no rule here, so it keeps the
+     music. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="music/" />
+    </cloud-backup>
+</data-extraction-rules>

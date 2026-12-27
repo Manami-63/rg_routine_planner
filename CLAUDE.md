@@ -219,7 +219,15 @@ Feature-first: `lib/features/<feature>/{domain,data,presentation}`.
   fit in memory. Import (or opening the file) sees the header and calls
   `restoreBackup`: a routine not on the device is added; one that is
   there is replaced only if the backup's `updatedAt` is later, so restoring
-  never loses newer work; without music in the backup it keeps its own.
+  never loses newer work; without music in the backup it keeps its own. If
+  that routine's page is open, its controller is flushed first and
+  `reload`ed after, so the next edit cannot bring the old version back.
+- Android's own cloud backup leaves the music folder out
+  (`res/xml/data_extraction_rules.xml`, `backup_rules.xml`): it allows 25 MB
+  per app. Direct device transfer (Android 12+) keeps the music.
+- Privacy policy (`features/privacy/`, `/privacy`, opened from Home): the
+  same text as `docs/privacy.html`; change both together (a test compares
+  them).
 - Welcome (`features/welcome/`): `WelcomeScreen` (`/welcome`) shows the
   intro video (`IntroVideo`, video_player, `assets/videos/intro.mp4`,
   muted and looping; an icon while the file is missing or cannot play;
