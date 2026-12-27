@@ -137,6 +137,20 @@ class RoutineController extends AsyncNotifier<Routine> {
   void updateRoutine(Routine Function(Routine routine) change) =>
       _update(change);
 
+  /// Applies [change] and returns a function that undoes it, for an Undo
+  /// button. The undo puts the whole routine back as it was, so it does
+  /// nothing once anything else has changed the routine (another edit, a
+  /// restored backup): that later change is never lost.
+  void Function() updateUndoable(Routine Function(Routine routine) change) {
+    final before = state.requireValue;
+    _update(change);
+    final after = state.requireValue;
+    return () {
+      if (!ref.mounted || !identical(state.value, after)) return;
+      _update((_) => before);
+    };
+  }
+
   /// Saves now, e.g. to retry after a failure.
   void saveNow() => _save();
 

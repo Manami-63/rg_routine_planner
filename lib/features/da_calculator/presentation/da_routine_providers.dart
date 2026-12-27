@@ -46,8 +46,11 @@ extension DaRoutineEditing on RoutineController {
   void replaceDaAt(int index, DaElement element) =>
       updateDa((da) => da.withElementReplacedAt(index, element));
 
-  void removeDaAt(int index) =>
-      updateDa((da) => da.withElementRemovedAt(index));
+  /// Removes the DA at [index] with its time and cell, and returns an undo
+  /// (see `RoutineController.updateUndoable`).
+  void Function() removeDaAt(int index) => updateUndoable(
+    (routine) => routine.withDa(routine.da.withElementRemovedAt(index)),
+  );
 
   /// Moves a DA to another place in the performance order.
   void moveDa(int from, int to) =>

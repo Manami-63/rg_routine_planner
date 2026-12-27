@@ -7,6 +7,7 @@ import '../db_routine_providers.dart';
 import '../element_picker_screen.dart';
 import 'adjust_element_sheet.dart';
 import 'db_symbol.dart';
+import '../../../../core/widgets/undo_snack_bar.dart';
 import '../../../../core/widgets/value_badge.dart';
 
 /// Sliver listing the elements in the routine in performance order, or an
@@ -101,7 +102,11 @@ class SelectedElementsSection extends ConsumerWidget {
                 IconButton(
                   tooltip: 'Remove ${element.name}',
                   icon: const Icon(Icons.remove_circle_outline),
-                  onPressed: () => controller.removeElementAt(index),
+                  onPressed: () => showUndoSnackBar(
+                    context,
+                    message: 'Removed ${element.name}',
+                    undo: controller.removeElementAt(index),
+                  ),
                 ),
                 ReorderableDragStartListener(
                   index: index,

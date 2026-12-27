@@ -6,6 +6,7 @@ import '../../../routines/presentation/routine_controller.dart';
 import '../db_calculator_providers.dart';
 import '../db_routine_providers.dart';
 import '../../../../core/widgets/async_sliver.dart';
+import '../../../../core/widgets/undo_snack_bar.dart';
 import '../../../../core/widgets/value_badge.dart';
 import 'risk_builder_sheet.dart';
 import 'risk_symbols.dart';
@@ -81,7 +82,11 @@ class SelectedRisksSection extends ConsumerWidget {
                 IconButton(
                   tooltip: 'Remove risk ${index + 1}',
                   icon: const Icon(Icons.remove_circle_outline),
-                  onPressed: () => controller.removeRiskAt(index),
+                  onPressed: () => showUndoSnackBar(
+                    context,
+                    message: 'Removed risk ${index + 1}',
+                    undo: controller.removeRiskAt(index),
+                  ),
                 ),
                 ReorderableDragStartListener(
                   index: index,
