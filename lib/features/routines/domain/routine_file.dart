@@ -178,6 +178,8 @@ abstract final class RoutineFile {
         for (final (i, time) in routine.danceStepTimes.indexed)
           _timing(time, routine.danceStepCells[i]),
       ],
+      'startCell': ?routine.startCell?.number,
+      'finishCell': ?routine.finishCell?.number,
       'elements': [
         for (final (i, element) in db.elements.indexed)
           {
@@ -271,6 +273,8 @@ abstract final class RoutineFile {
       notes: json['notes'] as String,
       danceStepTimes: [for (final s in danceSteps) _time(s)],
       danceStepCells: [for (final s in danceSteps) _cell(s)],
+      startCell: FloorCell.fromNumber(json['startCell'] as int?),
+      finishCell: FloorCell.fromNumber(json['finishCell'] as int?),
       createdAt: identity.createdAt,
       updatedAt: identity.updatedAt,
       db: DbRoutine(

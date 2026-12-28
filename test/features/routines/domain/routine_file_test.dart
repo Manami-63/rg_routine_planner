@@ -38,6 +38,8 @@ void main() {
     music: const RoutineMusic(fileName: 'a.mp3', title: 'Bolero'),
     danceStepTimes: const [Duration(seconds: 30), null],
     danceStepCells: const [FloorCell.centre, null],
+    startCell: FloorCell.backLeft,
+    finishCell: FloorCell.frontLeft,
     createdAt: created,
     updatedAt: created,
     db: DbRoutine(
@@ -96,6 +98,18 @@ void main() {
     return jsonEncode(json);
   }
 
+  test('files from before start and finish still open', () {
+    final decoded = decode(
+      edited(
+        (json) => json
+          ..remove('startCell')
+          ..remove('finishCell'),
+      ),
+    );
+    expect(decoded.startCell, isNull);
+    expect(decoded.finishCell, isNull);
+  });
+
   test('keeps the content and its ids, as a new routine', () {
     final original = routine(level: figSenior);
     final decoded = decode(RoutineFile.encode(original));
@@ -109,6 +123,8 @@ void main() {
     expect(decoded.notes, original.notes);
     expect(decoded.danceStepTimes, original.danceStepTimes);
     expect(decoded.danceStepCells, original.danceStepCells);
+    expect(decoded.startCell, FloorCell.backLeft);
+    expect(decoded.finishCell, FloorCell.frontLeft);
     expect(decoded.rulesetId, 'test-v1');
 
     expect(decoded.db.elements.map((e) => e.id), [testJump.id, 'custom']);

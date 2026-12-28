@@ -38,7 +38,8 @@ class FloorNotices extends StatelessWidget {
               message:
                   'No marked item in the ${_list(missing.map(_zoneName))}. '
                   'All 5 zones of the floor should be visited (CoP #9.2): '
-                  'you may get a 0.30 penalty (#9.2.1).',
+                  'you may get a 0.30 penalty (#9.2.1).'
+                  '${_startOrFinishHint(routine)}',
             ),
           for (final MapEntry(key: zone, value: (from, to))
               in report.passedBy.entries)
@@ -51,7 +52,7 @@ class FloorNotices extends StatelessWidget {
                 foreground: colors.onSecondaryContainer,
                 message:
                     '${_capitalised(_zoneName(zone))}: only passed through '
-                    'between ${_label(from)} and ${_label(to)} (a '
+                    'between ${from.label} and ${to.label} (a '
                     'straight-line guess). Check the path.',
               ),
             ),
@@ -74,6 +75,18 @@ class FloorNotices extends StatelessWidget {
       ),
     );
   }
+
+  /// The places before the first item and after the last one starts are
+  /// only known when the user sets them.
+  static String _startOrFinishHint(Routine routine) => switch ((
+    routine.startCell,
+    routine.finishCell,
+  )) {
+    (null, null) => ' If the routine starts or finishes there, set it above.',
+    (null, _) => ' If the routine starts there, set it above.',
+    (_, null) => ' If the routine finishes there, set it above.',
+    _ => '',
+  };
 
   static String _label(TimelineEntry entry) =>
       '${entry.kind.label} ${entry.index + 1}';

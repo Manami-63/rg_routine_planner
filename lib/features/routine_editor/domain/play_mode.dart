@@ -1,3 +1,4 @@
+import '../../../core/floor/floor_cell.dart';
 import '../../dance_steps/domain/dance_step_checks.dart';
 import 'routine_timeline.dart';
 
@@ -18,6 +19,8 @@ class PlayModeFrame {
     this.next,
     this.nextPartner,
     this.untilNext,
+    this.start,
+    this.finish,
   });
 
   /// The item that started most recently and is still on screen (S stay
@@ -44,6 +47,14 @@ class PlayModeFrame {
   /// Time until [next] starts.
   final Duration? untilNext;
 
+  /// Where the routine starts, until the first item; `null` after it or
+  /// when not set.
+  final FloorCell? start;
+
+  /// Where the routine finishes, once the last item has started; `null`
+  /// before it or when not set.
+  final FloorCell? finish;
+
   @override
   bool operator ==(Object other) =>
       other is PlayModeFrame &&
@@ -53,7 +64,9 @@ class PlayModeFrame {
       other.danceStepRemaining == danceStepRemaining &&
       other.next == next &&
       other.nextPartner == nextPartner &&
-      other.untilNext == untilNext;
+      other.untilNext == untilNext &&
+      other.start == start &&
+      other.finish == finish;
 
   @override
   int get hashCode => Object.hash(
@@ -64,17 +77,26 @@ class PlayModeFrame {
     next,
     nextPartner,
     untilNext,
+    start,
+    finish,
   );
 
   @override
   String toString() =>
       'PlayModeFrame(current: $current + $currentPartner, S: $danceStep '
-      '$danceStepRemaining, next: $next + $nextPartner in $untilNext)';
+      '$danceStepRemaining, next: $next + $nextPartner in $untilNext, '
+      'start: $start, finish: $finish)';
 }
 
 /// The Play mode frame at [position], from [entries] sorted by time (see
-/// `RoutineTimeline.timelineEntries`).
-PlayModeFrame playModeFrameAt(List<TimelineEntry> entries, Duration position) {
+/// `RoutineTimeline.timelineEntries`) and where the routine starts and
+/// finishes.
+PlayModeFrame playModeFrameAt(
+  List<TimelineEntry> entries,
+  Duration position, {
+  FloorCell? start,
+  FloorCell? finish,
+}) {
   TimelineEntry? current;
   TimelineEntry? danceStep;
   TimelineEntry? next;
@@ -104,6 +126,8 @@ PlayModeFrame playModeFrameAt(List<TimelineEntry> entries, Duration position) {
     next: nextPair.$1,
     nextPartner: nextPair.$2,
     untilNext: next == null ? null : next.time - position,
+    start: next != null && identical(next, entries.first) ? start : null,
+    finish: next == null ? finish : null,
   );
 }
 

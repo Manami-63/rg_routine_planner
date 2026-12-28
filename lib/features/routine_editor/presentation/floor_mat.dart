@@ -7,13 +7,16 @@ import 'timeline_colours.dart';
 /// The floor area as a 3 x 3 grid, front (judges) at the bottom, with the
 /// 5 zones shaded as in the CoP picture (#9.2.1.A).
 ///
-/// Optionally shows [entries] in their cells with the path between them,
+/// Optionally shows [entries] in their cells with the path between them
+/// (from [start] and to [finish], when set),
 /// highlights a cell, reacts to taps, and accepts dragged [T] data (e.g. a
 /// "Next DB" button dropped on a cell).
 class FloorMat<T extends Object> extends StatelessWidget {
   const FloorMat({
     super.key,
     this.entries = const [],
+    this.start,
+    this.finish,
     this.highlighted,
     this.onTap,
     this.onDrop,
@@ -22,6 +25,10 @@ class FloorMat<T extends Object> extends StatelessWidget {
 
   /// Located items to show, in time order; the path joins them.
   final List<TimelineEntry> entries;
+
+  /// Where the routine starts and finishes, or `null` when not set.
+  final FloorCell? start;
+  final FloorCell? finish;
 
   final FloorCell? highlighted;
   final ValueChanged<FloorCell>? onTap;
@@ -40,6 +47,7 @@ class FloorMat<T extends Object> extends StatelessWidget {
       for (final entry in entries)
         if (entry.cell != null) entry,
     ];
+    final path = [?start, for (final entry in located) entry.cell!, ?finish];
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -74,11 +82,11 @@ class FloorMat<T extends Object> extends StatelessWidget {
                       ),
                   ],
                 ),
-                if (located.length > 1)
+                if (path.length > 1)
                   IgnorePointer(
                     child: CustomPaint(
                       painter: _PathPainter(
-                        cells: [for (final e in located) e.cell!],
+                        cells: path,
                         color: colors.primary.withValues(alpha: 0.6),
                       ),
                     ),
@@ -130,13 +138,14 @@ class FloorMat<T extends Object> extends StatelessWidget {
             style: Theme.of(context).textTheme.labelSmall
                 ?.copyWith(color: colors.onSurfaceVariant),
           ),
-          if (here.isNotEmpty)
+          if (here.isNotEmpty || cell == start || cell == finish)
             Center(
               child: Wrap(
                 alignment: WrapAlignment.center,
                 spacing: 2,
                 runSpacing: 2,
                 children: [
+                  if (cell == start) const _PlaceLabel('Start'),
                   for (final entry in here.take(here.length > 4 ? 3 : 4))
                     _ItemLabel(entry: entry),
                   if (here.length > 4)
@@ -144,6 +153,7 @@ class FloorMat<T extends Object> extends StatelessWidget {
                       '+${here.length - 3}',
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
+                  if (cell == finish) const _PlaceLabel('Finish'),
                 ],
               ),
             ),
@@ -167,6 +177,32 @@ class FloorMat<T extends Object> extends StatelessWidget {
       );
     }
     return child;
+  }
+}
+
+/// "Start" or "Finish", in neutral colours: neither is an item.
+class _PlaceLabel extends StatelessWidget {
+  const _PlaceLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.inverseSurface,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        text,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onInverseSurface,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
   }
 }
 

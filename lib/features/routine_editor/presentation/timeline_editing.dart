@@ -29,6 +29,14 @@ extension RoutineTimelineEditing on RoutineController {
   void setCell(TimelineKind kind, int index, FloorCell? cell) =>
       updateRoutine((routine) => routine.withCell(kind, index, cell));
 
+  void setStart(FloorCell? cell) => updateRoutine(
+    (routine) => routine.withStartAndFinish(cell, routine.finishCell),
+  );
+
+  void setFinish(FloorCell? cell) => updateRoutine(
+    (routine) => routine.withStartAndFinish(routine.startCell, cell),
+  );
+
   void setTime(TimelineKind kind, int index, Duration? time) =>
       updateRoutine((routine) => routine.withTime(kind, index, time));
 

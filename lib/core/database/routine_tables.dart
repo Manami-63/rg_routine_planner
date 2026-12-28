@@ -42,6 +42,11 @@ class Routines extends Table {
   TextColumn get musicFileName => text().nullable()();
   TextColumn get musicTitle => text().nullable()();
 
+  // Where on the floor the routine starts and finishes: `FloorCell.number`
+  // (1-9), or null when not set. Added in v13.
+  IntColumn get startCell => integer().nullable()();
+  IntColumn get finishCell => integer().nullable()();
+
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 

@@ -179,6 +179,28 @@ class $RoutinesTable extends Routines
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _startCellMeta = const VerificationMeta(
+    'startCell',
+  );
+  @override
+  late final GeneratedColumn<int> startCell = GeneratedColumn<int>(
+    'start_cell',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _finishCellMeta = const VerificationMeta(
+    'finishCell',
+  );
+  @override
+  late final GeneratedColumn<int> finishCell = GeneratedColumn<int>(
+    'finish_cell',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -219,6 +241,8 @@ class $RoutinesTable extends Routines
     notes,
     musicFileName,
     musicTitle,
+    startCell,
+    finishCell,
     createdAt,
     updatedAt,
   ];
@@ -360,6 +384,18 @@ class $RoutinesTable extends Routines
         musicTitle.isAcceptableOrUnknown(data['music_title']!, _musicTitleMeta),
       );
     }
+    if (data.containsKey('start_cell')) {
+      context.handle(
+        _startCellMeta,
+        startCell.isAcceptableOrUnknown(data['start_cell']!, _startCellMeta),
+      );
+    }
+    if (data.containsKey('finish_cell')) {
+      context.handle(
+        _finishCellMeta,
+        finishCell.isAcceptableOrUnknown(data['finish_cell']!, _finishCellMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -449,6 +485,14 @@ class $RoutinesTable extends Routines
         DriftSqlType.string,
         data['${effectivePrefix}music_title'],
       ),
+      startCell: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_cell'],
+      ),
+      finishCell: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}finish_cell'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -495,6 +539,8 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
   final String notes;
   final String? musicFileName;
   final String? musicTitle;
+  final int? startCell;
+  final int? finishCell;
   final DateTime createdAt;
   final DateTime updatedAt;
   const RoutineRow({
@@ -514,6 +560,8 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
     required this.notes,
     this.musicFileName,
     this.musicTitle,
+    this.startCell,
+    this.finishCell,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -562,6 +610,12 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
     if (!nullToAbsent || musicTitle != null) {
       map['music_title'] = Variable<String>(musicTitle);
     }
+    if (!nullToAbsent || startCell != null) {
+      map['start_cell'] = Variable<int>(startCell);
+    }
+    if (!nullToAbsent || finishCell != null) {
+      map['finish_cell'] = Variable<int>(finishCell);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -609,6 +663,12 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
       musicTitle: musicTitle == null && nullToAbsent
           ? const Value.absent()
           : Value(musicTitle),
+      startCell: startCell == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startCell),
+      finishCell: finishCell == null && nullToAbsent
+          ? const Value.absent()
+          : Value(finishCell),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -640,6 +700,8 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
       notes: serializer.fromJson<String>(json['notes']),
       musicFileName: serializer.fromJson<String?>(json['musicFileName']),
       musicTitle: serializer.fromJson<String?>(json['musicTitle']),
+      startCell: serializer.fromJson<int?>(json['startCell']),
+      finishCell: serializer.fromJson<int?>(json['finishCell']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -666,6 +728,8 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
       'notes': serializer.toJson<String>(notes),
       'musicFileName': serializer.toJson<String?>(musicFileName),
       'musicTitle': serializer.toJson<String?>(musicTitle),
+      'startCell': serializer.toJson<int?>(startCell),
+      'finishCell': serializer.toJson<int?>(finishCell),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -688,6 +752,8 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
     String? notes,
     Value<String?> musicFileName = const Value.absent(),
     Value<String?> musicTitle = const Value.absent(),
+    Value<int?> startCell = const Value.absent(),
+    Value<int?> finishCell = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => RoutineRow(
@@ -717,6 +783,8 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
         ? musicFileName.value
         : this.musicFileName,
     musicTitle: musicTitle.present ? musicTitle.value : this.musicTitle,
+    startCell: startCell.present ? startCell.value : this.startCell,
+    finishCell: finishCell.present ? finishCell.value : this.finishCell,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -758,6 +826,10 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
       musicTitle: data.musicTitle.present
           ? data.musicTitle.value
           : this.musicTitle,
+      startCell: data.startCell.present ? data.startCell.value : this.startCell,
+      finishCell: data.finishCell.present
+          ? data.finishCell.value
+          : this.finishCell,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -782,6 +854,8 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
           ..write('notes: $notes, ')
           ..write('musicFileName: $musicFileName, ')
           ..write('musicTitle: $musicTitle, ')
+          ..write('startCell: $startCell, ')
+          ..write('finishCell: $finishCell, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -806,6 +880,8 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
     notes,
     musicFileName,
     musicTitle,
+    startCell,
+    finishCell,
     createdAt,
     updatedAt,
   );
@@ -829,6 +905,8 @@ class RoutineRow extends DataClass implements Insertable<RoutineRow> {
           other.notes == this.notes &&
           other.musicFileName == this.musicFileName &&
           other.musicTitle == this.musicTitle &&
+          other.startCell == this.startCell &&
+          other.finishCell == this.finishCell &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -850,6 +928,8 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
   final Value<String> notes;
   final Value<String?> musicFileName;
   final Value<String?> musicTitle;
+  final Value<int?> startCell;
+  final Value<int?> finishCell;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -870,6 +950,8 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
     this.notes = const Value.absent(),
     this.musicFileName = const Value.absent(),
     this.musicTitle = const Value.absent(),
+    this.startCell = const Value.absent(),
+    this.finishCell = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -891,6 +973,8 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
     this.notes = const Value.absent(),
     this.musicFileName = const Value.absent(),
     this.musicTitle = const Value.absent(),
+    this.startCell = const Value.absent(),
+    this.finishCell = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
@@ -916,6 +1000,8 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
     Expression<String>? notes,
     Expression<String>? musicFileName,
     Expression<String>? musicTitle,
+    Expression<int>? startCell,
+    Expression<int>? finishCell,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -939,6 +1025,8 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
       if (notes != null) 'notes': notes,
       if (musicFileName != null) 'music_file_name': musicFileName,
       if (musicTitle != null) 'music_title': musicTitle,
+      if (startCell != null) 'start_cell': startCell,
+      if (finishCell != null) 'finish_cell': finishCell,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -962,6 +1050,8 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
     Value<String>? notes,
     Value<String?>? musicFileName,
     Value<String?>? musicTitle,
+    Value<int?>? startCell,
+    Value<int?>? finishCell,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -984,6 +1074,8 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
       notes: notes ?? this.notes,
       musicFileName: musicFileName ?? this.musicFileName,
       musicTitle: musicTitle ?? this.musicTitle,
+      startCell: startCell ?? this.startCell,
+      finishCell: finishCell ?? this.finishCell,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -1043,6 +1135,12 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
     if (musicTitle.present) {
       map['music_title'] = Variable<String>(musicTitle.value);
     }
+    if (startCell.present) {
+      map['start_cell'] = Variable<int>(startCell.value);
+    }
+    if (finishCell.present) {
+      map['finish_cell'] = Variable<int>(finishCell.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1074,6 +1172,8 @@ class RoutinesCompanion extends UpdateCompanion<RoutineRow> {
           ..write('notes: $notes, ')
           ..write('musicFileName: $musicFileName, ')
           ..write('musicTitle: $musicTitle, ')
+          ..write('startCell: $startCell, ')
+          ..write('finishCell: $finishCell, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -3801,6 +3901,8 @@ typedef $$RoutinesTableCreateCompanionBuilder = RoutinesCompanion Function({
   Value<String> notes,
   Value<String?> musicFileName,
   Value<String?> musicTitle,
+  Value<int?> startCell,
+  Value<int?> finishCell,
   required DateTime createdAt,
   required DateTime updatedAt,
   Value<int> rowid,
@@ -3822,6 +3924,8 @@ typedef $$RoutinesTableUpdateCompanionBuilder = RoutinesCompanion Function({
   Value<String> notes,
   Value<String?> musicFileName,
   Value<String?> musicTitle,
+  Value<int?> startCell,
+  Value<int?> finishCell,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<int> rowid,
@@ -4006,6 +4110,16 @@ class $$RoutinesTableFilterComposer
 
   ColumnFilters<String> get musicTitle => $composableBuilder(
     column: $table.musicTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startCell => $composableBuilder(
+    column: $table.startCell,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get finishCell => $composableBuilder(
+    column: $table.finishCell,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4213,6 +4327,16 @@ class $$RoutinesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get startCell => $composableBuilder(
+    column: $table.startCell,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get finishCell => $composableBuilder(
+    column: $table.finishCell,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -4298,6 +4422,14 @@ class $$RoutinesTableAnnotationComposer
 
   GeneratedColumn<String> get musicTitle => $composableBuilder(
     column: $table.musicTitle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get startCell =>
+      $composableBuilder(column: $table.startCell, builder: (column) => column);
+
+  GeneratedColumn<int> get finishCell => $composableBuilder(
+    column: $table.finishCell,
     builder: (column) => column,
   );
 
@@ -4463,6 +4595,8 @@ class $$RoutinesTableTableManager
                 Value<String> notes = const Value.absent(),
                 Value<String?> musicFileName = const Value.absent(),
                 Value<String?> musicTitle = const Value.absent(),
+                Value<int?> startCell = const Value.absent(),
+                Value<int?> finishCell = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -4483,6 +4617,8 @@ class $$RoutinesTableTableManager
                 notes: notes,
                 musicFileName: musicFileName,
                 musicTitle: musicTitle,
+                startCell: startCell,
+                finishCell: finishCell,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -4505,6 +4641,8 @@ class $$RoutinesTableTableManager
                 Value<String> notes = const Value.absent(),
                 Value<String?> musicFileName = const Value.absent(),
                 Value<String?> musicTitle = const Value.absent(),
+                Value<int?> startCell = const Value.absent(),
+                Value<int?> finishCell = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -4525,6 +4663,8 @@ class $$RoutinesTableTableManager
                 notes: notes,
                 musicFileName: musicFileName,
                 musicTitle: musicTitle,
+                startCell: startCell,
+                finishCell: finishCell,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,

@@ -7,16 +7,20 @@ import 'routine_timeline.dart';
 // Advisory only: cells are a rough 3 x 3 grid, and the gymnast's travelling
 // between items is only guessed.
 
-/// How the 5 zones (#9.2) are reached by the marked items.
+/// A known place on the gymnast's way: the routine's start, a marked item
+/// (e.g. "DB 2") or the finish.
+typedef FloorStop = ({String label, FloorCell cell});
+
+/// How the 5 zones (#9.2) are reached.
 class FloorZoneReport {
   const FloorZoneReport({required this.visitedBy, required this.passedBy});
 
-  /// Each zone with a marked item in it, and the first such item.
-  final Map<FloorCell, TimelineEntry> visitedBy;
+  /// Each zone with a stop in it, and the first such stop.
+  final Map<FloorCell, FloorStop> visitedBy;
 
-  /// Zones with no marked item that a straight move between two
-  /// consecutive located items crosses, and the first such pair.
-  final Map<FloorCell, (TimelineEntry, TimelineEntry)> passedBy;
+  /// Zones with no stop that a straight move between two consecutive stops
+  /// crosses, and the first such pair.
+  final Map<FloorCell, (FloorStop, FloorStop)> passedBy;
 
   /// Zones neither visited nor passed through.
   List<FloorCell> get missing => [
@@ -25,23 +29,29 @@ class FloorZoneReport {
   ];
 }
 
-/// The zone report for the routine's marked items, or `null` when no item
-/// has a cell yet (nothing to check).
+/// The zone report for the routine's start, marked items and finish, or
+/// `null` when no item has a cell yet (too early to check).
 FloorZoneReport? floorZoneReport(Routine routine) {
-  final located = [
+  final items = <FloorStop>[
     for (final entry in routine.timelineEntries)
-      if (entry.cell != null) entry,
+      if (entry.cell case final cell?)
+        (label: '${entry.kind.label} ${entry.index + 1}', cell: cell),
   ];
-  if (located.isEmpty) return null;
+  if (items.isEmpty) return null;
+  final stops = <FloorStop>[
+    if (routine.startCell case final cell?) (label: 'the start', cell: cell),
+    ...items,
+    if (routine.finishCell case final cell?) (label: 'the finish', cell: cell),
+  ];
 
-  final visitedBy = <FloorCell, TimelineEntry>{};
-  for (final entry in located) {
-    if (entry.cell!.isZone) visitedBy.putIfAbsent(entry.cell!, () => entry);
+  final visitedBy = <FloorCell, FloorStop>{};
+  for (final stop in stops) {
+    if (stop.cell.isZone) visitedBy.putIfAbsent(stop.cell, () => stop);
   }
-  final passedBy = <FloorCell, (TimelineEntry, TimelineEntry)>{};
-  for (var i = 1; i < located.length; i++) {
-    final (from, to) = (located[i - 1], located[i]);
-    for (final cell in from.cell!.crossedTo(to.cell!)) {
+  final passedBy = <FloorCell, (FloorStop, FloorStop)>{};
+  for (var i = 1; i < stops.length; i++) {
+    final (from, to) = (stops[i - 1], stops[i]);
+    for (final cell in from.cell.crossedTo(to.cell)) {
       if (cell.isZone && !visitedBy.containsKey(cell)) {
         passedBy.putIfAbsent(cell, () => (from, to));
       }
