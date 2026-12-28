@@ -26,7 +26,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'rg_routine_planner'));
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -106,7 +106,13 @@ class AppDatabase extends _$AppDatabase {
             'SELECT r.id, n.i FROM routines r JOIN n '
             'ON n.i < r.dance_step_count ORDER BY r.id, n.i',
           );
-          await m.alterTable(TableMigration(routines));
+          // Rebuilding uses today's columns, so it also adds the v13 ones.
+          await m.alterTable(
+            TableMigration(
+              routines,
+              newColumns: [routines.startCell, routines.finishCell],
+            ),
+          );
         }
       }
       if (from < 11) {
@@ -128,6 +134,11 @@ class AppDatabase extends _$AppDatabase {
           routineBodyElements,
           routineBodyElements.rotationCycles,
         );
+      }
+      // From v9, rebuilding the table above already added these.
+      if (from < 13 && from != 9) {
+        await m.addColumn(routines, routines.startCell);
+        await m.addColumn(routines, routines.finishCell);
       }
     },
     // SQLite does not enforce foreign keys (and cascades) unless asked.

@@ -64,7 +64,8 @@ Feature-first: `lib/features/<feature>/{domain,data,presentation}`.
   local time. Bump `schemaVersion` and add a migration on any change, with a
   test in `test/core/database/` that upgrades a hand-written old schema.
 - `features/routines/`: `Routine` (id = UUID, name, apparatus, level,
-  free-text `notes`, optional `music`, `danceStepTimes`, timestamps, `db`
+  free-text `notes`, optional `music`, `danceStepTimes`, optional
+  `startCell`/`finishCell`, timestamps, `db`
   and `da` content) and `RoutineRepository`
   (`DriftRoutineRepository`). Shared pieces live here too: `RoutineLoader`
   (loading/errors/ruleset), `RoutineDetailsForm` (name, apparatus, level;
@@ -171,6 +172,11 @@ Feature-first: `lib/features/<feature>/{domain,data,presentation}`.
   (`FloorCell.crossedTo`, a guess), and 3+ Difficulties in a row in one
   cell (#9.4.1; R and jumps excluded, a DB and a DA together count as
   one). Shown by `FloorNotices` under the mat.
+- Start and Finish: a routine has an optional `startCell` and `finishCell`
+  (no times), set with the buttons under the mat. Items only record where
+  they start, so these cover the way to the first item and where the last
+  one ends. They count as visited zones and are part of the path, the mat
+  and Play mode. "Clear all" clears them too.
 - DB and DA together ("in the same moment", #9.4.1): a DB and a DA with
   exactly the same time (`RoutineTimeline.partnerOf`; no stored link).
   A drop on the mat pauses the music; marking the other kind (tap or

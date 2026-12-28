@@ -60,6 +60,9 @@ class _PlayModeScreenState extends ConsumerState<PlayModeScreen> {
     final entries = ref.watch(
       routineProvider(routineId).select((r) => r.timelineEntries),
     );
+    final (start, finish) = ref.watch(
+      routineProvider(routineId).select((r) => (r.startCell, r.finishCell)),
+    );
     final player = ref.watch(musicPlayerProvider(routineId));
     final duration = ref.watch(loadedMusicProvider(routineId)).value;
     final conflicts = watchDanceStepConflicts(ref, routineId);
@@ -94,7 +97,12 @@ class _PlayModeScreenState extends ConsumerState<PlayModeScreen> {
                     stream: player.positionStream,
                     initialData: player.position,
                     builder: (context, snapshot) => _FrameView(
-                      frame: playModeFrameAt(entries, snapshot.data!),
+                      frame: playModeFrameAt(
+                        entries,
+                        snapshot.data!,
+                        start: start,
+                        finish: finish,
+                      ),
                       conflicts: conflicts,
                     ),
                   ),
@@ -147,6 +155,8 @@ class _FrameView extends StatelessWidget {
               child: _PlayMat(
                 current: [?current, ?partner],
                 next: [?frame.next, ?frame.nextPartner],
+                start: frame.start,
+                finish: frame.finish,
               ),
             ),
             SizedBox(height: 48, child: _NextSlot(frame: frame)),
@@ -247,7 +257,11 @@ class _NowSlot extends StatelessWidget {
     } else {
       children = [
         Text(
-          'No more marked items',
+          switch (frame.finish) {
+            final cell? => 'Finish: ${_place(cell)}',
+            null => 'No more marked items',
+          },
+          key: const ValueKey('after-last'),
           style: theme.textTheme.headlineSmall?.copyWith(color: muted),
         ),
       ];
@@ -261,7 +275,8 @@ class _NowSlot extends StatelessWidget {
   }
 }
 
-/// "Next: R 1 · 2 rotations in 4 s" while an item is current; empty
+/// "Next: R 1 · 2 rotations in 4 s" while an item is current, or where the
+/// routine finishes during the last one; empty
 /// otherwise (the top slot already shows what comes next).
 class _NextSlot extends StatelessWidget {
   const _NextSlot({required this.frame});
@@ -271,8 +286,20 @@ class _NextSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final next = frame.next;
-    if (frame.current == null || next == null) return const SizedBox.shrink();
+    if (frame.current == null) return const SizedBox.shrink();
     final style = Theme.of(context).textTheme.titleMedium;
+    if (next == null) {
+      return switch (frame.finish) {
+        final cell? => Center(
+          child: Text(
+            'Next: finish ${_place(cell)}',
+            key: const ValueKey('next-line'),
+            style: style,
+          ),
+        ),
+        null => const SizedBox.shrink(),
+      };
+    }
     return Center(
       child: Text.rich(
         key: const ValueKey('next-line'),
@@ -334,9 +361,15 @@ List<TextSpan> _labelSpans(
 
 /// The floor as large as fits: the current item's cell filled in its
 /// colour (purple for a DB and a DA together in one cell), the next item's
-/// cell outlined, and a line between them.
+/// cell outlined, and a line between them. Before the first item the line
+/// comes from [start]; after the last one it goes to [finish].
 class _PlayMat extends StatelessWidget {
-  const _PlayMat({required this.current, required this.next});
+  const _PlayMat({
+    required this.current,
+    required this.next,
+    required this.start,
+    required this.finish,
+  });
 
   /// The current item and its partner, if any.
   final List<TimelineEntry> current;
@@ -344,14 +377,17 @@ class _PlayMat extends StatelessWidget {
   /// The next item and its partner, if any.
   final List<TimelineEntry> next;
 
+  final FloorCell? start;
+  final FloorCell? finish;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final nowCells = _byCell(current);
     final nextCells = _byCell(next);
-    final from = current.map((e) => e.cell).nonNulls.firstOrNull;
-    final to = next.map((e) => e.cell).nonNulls.firstOrNull;
+    final from = current.map((e) => e.cell).nonNulls.firstOrNull ?? start;
+    final to = next.map((e) => e.cell).nonNulls.firstOrNull ?? finish;
 
     return Column(
       children: [
@@ -449,9 +485,11 @@ class _PlayMat extends StatelessWidget {
         color:
             fill?.colour ??
             (cell.isZone ? colors.surfaceContainerHighest : colors.surface),
-        border: outline == null
-            ? Border.all(color: colors.outlineVariant, width: 0.5)
-            : Border.all(color: outline.colour, width: 4),
+        border: outline != null
+            ? Border.all(color: outline.colour, width: 4)
+            : cell == finish
+            ? Border.all(color: colors.onSurface, width: 4)
+            : Border.all(color: colors.outlineVariant, width: 0.5),
       ),
       padding: const EdgeInsets.all(6),
       child: Stack(
@@ -478,13 +516,26 @@ class _PlayMat extends StatelessWidget {
                 ),
               ),
             ),
-          if (outline != null)
+          if (here == null && cell == start)
+            Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Start',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: colors.onSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          if (outline != null || cell == finish)
             Align(
               alignment: Alignment.bottomCenter,
               child: Text(
-                'Next',
+                outline != null ? 'Next' : 'Finish',
                 style: theme.textTheme.labelMedium?.copyWith(
-                  color: fill?.onColour ?? outline.colour,
+                  color: fill?.onColour ?? outline?.colour ?? colors.onSurface,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -605,6 +656,9 @@ class _DanceStepOverlay extends StatelessWidget {
     );
   }
 }
+
+/// e.g. "front left (7)".
+String _place(FloorCell cell) => '${cell.label.toLowerCase()} (${cell.number})';
 
 /// e.g. "DB 3".
 String _itemLabel(TimelineEntry entry) =>

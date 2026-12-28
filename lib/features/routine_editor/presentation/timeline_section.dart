@@ -380,10 +380,48 @@ class _TimelineSectionState extends ConsumerState<TimelineSection> {
           constraints: const BoxConstraints(maxWidth: 320),
           child: FloorMat<_PendingMark>(
             entries: entries,
+            start: routine.startCell,
+            finish: routine.finishCell,
             onDrop: (mark, cell) =>
                 _mark(mark.kind, mark.time, cell: cell, dropped: true),
           ),
         ),
+      ),
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          Expanded(
+            child: _PlaceButton(
+              key: const ValueKey('set-start'),
+              label: 'Start',
+              cell: routine.startCell,
+              onPressed: () async {
+                final picked = await _pickCell(
+                  context,
+                  title: 'Where does the routine start?',
+                  current: routine.startCell,
+                );
+                if (picked != null) controller.setStart(picked.cell);
+              },
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _PlaceButton(
+              key: const ValueKey('set-finish'),
+              label: 'Finish',
+              cell: routine.finishCell,
+              onPressed: () async {
+                final picked = await _pickCell(
+                  context,
+                  title: 'Where does the routine finish?',
+                  current: routine.finishCell,
+                );
+                if (picked != null) controller.setFinish(picked.cell);
+              },
+            ),
+          ),
+        ],
       ),
       FloorNotices(routine: routine),
       const SizedBox(height: 16),
@@ -450,7 +488,13 @@ class _TimelineSectionState extends ConsumerState<TimelineSection> {
                   },
             onClear: () => controller.setTime(entry.kind, entry.index, null),
             onPickCell: () async {
-              final cell = await _pickCell(context, entry);
+              final cell = await _pickCell(
+                context,
+                title:
+                    'Where does ${entry.kind.label} ${entry.index + 1} '
+                    'start?',
+                current: entry.cell,
+              );
               if (cell == null) return;
               controller.setCell(entry.kind, entry.index, cell.cell);
             },
@@ -554,11 +598,12 @@ class _TimelineSectionState extends ConsumerState<TimelineSection> {
     );
   }
 
-  /// Asks where [entry] starts. `null` when dismissed.
+  /// Asks for a place on the floor. `null` when dismissed.
   Future<({FloorCell? cell})?> _pickCell(
-    BuildContext context,
-    TimelineEntry entry,
-  ) => showModalBottomSheet<({FloorCell? cell})>(
+    BuildContext context, {
+    required String title,
+    required FloorCell? current,
+  }) => showModalBottomSheet<({FloorCell? cell})>(
     context: context,
     showDragHandle: true,
     builder: (context) => SafeArea(
@@ -568,21 +613,18 @@ class _TimelineSectionState extends ConsumerState<TimelineSection> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Where does ${entry.kind.label} ${entry.index + 1} start?',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 12),
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 280),
                 child: FloorMat<Object>(
-                  highlighted: entry.cell,
+                  highlighted: current,
                   onTap: (cell) => Navigator.of(context).pop((cell: cell)),
                 ),
               ),
             ),
-            if (entry.cell != null)
+            if (current != null)
               TextButton(
                 onPressed: () => Navigator.of(context).pop((cell: null)),
                 child: const Text('No location'),
@@ -602,7 +644,7 @@ class _TimelineSectionState extends ConsumerState<TimelineSection> {
       builder: (context) => AlertDialog(
         title: const Text('Clear all times?'),
         content: const Text(
-          'Times and floor locations are cleared. The DB, risks, DA and S '
+          'Times and floor locations are cleared, also Start and Finish. The DB, risks, DA and S '
           'stay in the routine, in their current order.',
         ),
         actions: [
@@ -619,6 +661,34 @@ class _TimelineSectionState extends ConsumerState<TimelineSection> {
     );
     if (confirmed ?? false) controller.clearTimes();
   }
+}
+
+/// "Start: 1" or "Finish: not set", to choose where the routine starts or
+/// finishes.
+class _PlaceButton extends StatelessWidget {
+  const _PlaceButton({
+    super.key,
+    required this.label,
+    required this.cell,
+    required this.onPressed,
+  });
+
+  final String label;
+  final FloorCell? cell;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton(
+    style: OutlinedButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+    ),
+    onPressed: onPressed,
+    child: Text(
+      '$label: ${cell?.number ?? 'not set'}',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    ),
+  );
 }
 
 /// The bottom of the Music tab, which stays put while the rest scrolls:

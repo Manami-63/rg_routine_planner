@@ -154,6 +154,8 @@ class DriftRoutineRepository implements RoutineRepository {
       danceStepCells: [
         for (final s in danceStepRows) FloorCell.fromNumber(s.floorCell),
       ],
+      startCell: FloorCell.fromNumber(row.startCell),
+      finishCell: FloorCell.fromNumber(row.finishCell),
       music: row.musicFileName == null
           ? null
           : RoutineMusic(
@@ -321,6 +323,8 @@ class DriftRoutineRepository implements RoutineRepository {
             notes: Value(routine.notes),
             musicFileName: Value(routine.music?.fileName),
             musicTitle: Value(routine.music?.title),
+            startCell: Value(routine.startCell?.number),
+            finishCell: Value(routine.finishCell?.number),
             // Always stored in UTC (shown in local time by the UI), so data
             // from devices in different time zones sorts and syncs cleanly.
             createdAt: routine.createdAt.toUtc(),

@@ -161,7 +161,8 @@ void main() {
       find.text(
         'No marked item in the back left corner, back right corner, centre, '
         'front left corner and front right corner. All 5 zones of the floor '
-        'should be visited (CoP #9.2): you may get a 0.30 penalty (#9.2.1).',
+        'should be visited (CoP #9.2): you may get a 0.30 penalty (#9.2.1). '
+        'If the routine starts or finishes there, set it above.',
       ),
       findsOneWidget,
     );
@@ -172,6 +173,82 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Start and Finish are set, shown and removed', (tester) async {
+    final (routines, _) = await pumpMusicTab(
+      tester,
+      routine: routineWithContent()
+          .withCell(TimelineKind.db, 0, FloorCell.backLeft)
+          .withTime(TimelineKind.db, 0, const Duration(seconds: 2)),
+    );
+    Finder notice(String zone) => find.descendant(
+      of: find.byKey(const ValueKey('floor-zones-notice')),
+      matching: find.textContaining(zone),
+    );
+    expect(find.text('Finish: not set'), findsOneWidget);
+    expect(notice('front left corner'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('set-finish')));
+    await tester.pumpAndSettle();
+    expect(find.text('Where does the routine finish?'), findsOneWidget);
+    await tester.tap(cellOf(7).last);
+    await tester.pumpAndSettle();
+
+    expect(saved(routines).finishCell, FloorCell.frontLeft);
+    expect(saved(routines).startCell, isNull);
+    expect(find.text('Finish: 7'), findsOneWidget);
+    expect(
+      find.descendant(of: cellOf(7), matching: find.text('Finish')),
+      findsOneWidget,
+    );
+    expect(notice('front left corner'), findsNothing);
+    expect(notice('If the routine starts there'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('set-start')));
+    await tester.pumpAndSettle();
+    await tester.tap(cellOf(3).last);
+    await tester.pumpAndSettle();
+    expect(saved(routines).startCell, FloorCell.backRight);
+    expect(saved(routines).finishCell, FloorCell.frontLeft);
+
+    await tester.tap(find.byKey(const ValueKey('set-finish')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('No location'));
+    await tester.pumpAndSettle();
+    expect(saved(routines).finishCell, isNull);
+    expect(saved(routines).startCell, FloorCell.backRight);
+  });
+
+  testWidgets('Play mode shows the start first and the finish last', (
+    tester,
+  ) async {
+    final (_, music) = await pumpMusicTab(
+      tester,
+      routine: routineWithContent()
+          .withCell(TimelineKind.da, 0, FloorCell.backLeft)
+          .withTime(TimelineKind.da, 0, const Duration(seconds: 5))
+          .withStartAndFinish(FloorCell.centre, FloorCell.frontLeft),
+    );
+    await tester.tap(find.text('Play mode'));
+    await tester.pumpAndSettle();
+    Finder inCell(int n, String text) => find.descendant(
+      of: find.byKey(ValueKey('play-cell-$n')),
+      matching: find.text(text),
+    );
+    expect(inCell(5, 'Start'), findsOneWidget);
+    expect(inCell(7, 'Finish'), findsNothing);
+
+    await music.player.seek(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(inCell(5, 'Start'), findsNothing);
+    expect(inCell(7, 'Finish'), findsOneWidget);
+    expect(find.text('Next: finish front left (7)'), findsOneWidget);
+
+    await music.player.seek(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+    expect(find.text('Finish: front left (7)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('no notices until something has a cell', (tester) async {
@@ -219,7 +296,8 @@ void main() {
       routine: routineWithContent()
           .withCell(TimelineKind.db, 0, FloorCell.centre)
           .withTime(TimelineKind.db, 0, const Duration(seconds: 65))
-          .withTime(TimelineKind.da, 0, const Duration(seconds: 65)),
+          .withTime(TimelineKind.da, 0, const Duration(seconds: 65))
+          .withStartAndFinish(FloorCell.centre, FloorCell.centre),
     );
     tester.view.physicalSize = const Size(375, 2400);
     await tester.pumpAndSettle();

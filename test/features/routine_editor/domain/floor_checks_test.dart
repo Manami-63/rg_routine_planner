@@ -6,7 +6,6 @@ import 'package:rg_routine_planner/features/db_calculator/domain/db_element.dart
 import 'package:rg_routine_planner/features/db_calculator/domain/db_routine.dart';
 import 'package:rg_routine_planner/features/db_calculator/domain/risk.dart';
 import 'package:rg_routine_planner/features/routine_editor/domain/floor_checks.dart';
-import 'package:rg_routine_planner/features/routine_editor/domain/routine_timeline.dart';
 import 'package:rg_routine_planner/features/routines/domain/routine.dart';
 
 import '../../da_calculator/test_data.dart';
@@ -60,10 +59,48 @@ void main() {
     test('the centre crossed between two items is passed through', () {
       final routine = routineWith(da: [(1, 1), (5, 9), (9, 7), (12, 3)]);
       final report = floorZoneReport(routine)!;
-      final entries = routine.timelineEntries;
 
-      expect(report.passedBy, {n(5): (entries[0], entries[1])});
+      expect(report.passedBy, {
+        n(5): ((label: 'DA 1', cell: n(1)), (label: 'DA 2', cell: n(9))),
+      });
       expect(report.missing, isEmpty);
+    });
+
+    test('the finish visits a zone after the last item', () {
+      final routine = routineWith(
+        da: [(1, 3), (5, 5), (9, 9)],
+        risks: [(12, 1)],
+      );
+      expect(floorZoneReport(routine)!.missing, [n(7)]);
+      expect(
+        floorZoneReport(routine.withStartAndFinish(null, n(7)))!.missing,
+        isEmpty,
+      );
+    });
+
+    test('the start visits a zone before the first item', () {
+      final routine = routineWith(da: [(1, 5), (5, 3), (9, 9), (12, 7)]);
+      expect(floorZoneReport(routine)!.missing, [n(1)]);
+      expect(
+        floorZoneReport(routine.withStartAndFinish(n(1), null))!.missing,
+        isEmpty,
+      );
+    });
+
+    test('the way from the start and to the finish is checked', () {
+      final report = floorZoneReport(
+        routineWith(da: [(1, 9)]).withStartAndFinish(n(1), n(7)),
+      )!;
+      expect(report.passedBy, {
+        n(5): ((label: 'the start', cell: n(1)), (label: 'DA 1', cell: n(9))),
+      });
+    });
+
+    test('a start and finish alone are too early to check', () {
+      expect(
+        floorZoneReport(routineWith().withStartAndFinish(n(1), n(7))),
+        isNull,
+      );
     });
 
     test('a visited zone is not also listed as passed through', () {

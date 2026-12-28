@@ -233,7 +233,8 @@ extension RoutineTimeline on Routine {
       withDb(db.withTimesCleared())
           .withDa(da.withTimesCleared())
           .withDanceStepCount(0)
-          .withDanceStepCount(danceStepCount);
+          .withDanceStepCount(danceStepCount)
+          .withStartAndFinish(null, null);
 
   bool get hasTimes => TimelineKind.values.any(
     (kind) => timesOf(kind).any((time) => time != null),

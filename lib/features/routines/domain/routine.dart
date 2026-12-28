@@ -26,6 +26,8 @@ class Routine {
     this.music,
     List<Duration?> danceStepTimes = const [],
     List<FloorCell?>? danceStepCells,
+    this.startCell,
+    this.finishCell,
   }) : da = da ?? DaRoutine(rulesetId: db.rulesetId),
        danceStepTimes = List.unmodifiable(danceStepTimes),
        danceStepCells = List.unmodifiable(
@@ -48,6 +50,8 @@ class Routine {
        music = null,
        danceStepTimes = const [],
        danceStepCells = const [],
+       startCell = null,
+       finishCell = null,
        db = DbRoutine(rulesetId: rulesetId),
        da = DaRoutine(rulesetId: rulesetId),
        createdAt = now,
@@ -77,6 +81,12 @@ class Routine {
   /// Where on the floor each S starts (same positions), or `null`.
   final List<FloorCell?> danceStepCells;
 
+  /// Where on the floor the routine starts and finishes, or `null` when not
+  /// set. They have no time, and only matter when the gymnast travels before
+  /// the first marked item or after the last one starts.
+  final FloorCell? startCell;
+  final FloorCell? finishCell;
+
   int get danceStepCount => danceStepTimes.length;
 
   final DbRoutine db;
@@ -101,6 +111,8 @@ class Routine {
     music: music,
     danceStepTimes: danceStepTimes,
     danceStepCells: danceStepCells,
+    startCell: startCell,
+    finishCell: finishCell,
     db: db,
     da: da,
     createdAt: createdAt,
@@ -116,6 +128,8 @@ class Routine {
     music: music,
     danceStepTimes: danceStepTimes,
     danceStepCells: danceStepCells,
+    startCell: startCell,
+    finishCell: finishCell,
     db: db,
     da: da,
     createdAt: createdAt,
@@ -131,6 +145,26 @@ class Routine {
     music: newMusic,
     danceStepTimes: danceStepTimes,
     danceStepCells: danceStepCells,
+    startCell: startCell,
+    finishCell: finishCell,
+    db: db,
+    da: da,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+  );
+
+  /// Sets where the routine starts and finishes; `null` for not set.
+  Routine withStartAndFinish(FloorCell? start, FloorCell? finish) => Routine(
+    id: id,
+    name: name,
+    apparatus: apparatus,
+    level: level,
+    notes: notes,
+    music: music,
+    danceStepTimes: danceStepTimes,
+    danceStepCells: danceStepCells,
+    startCell: start,
+    finishCell: finish,
     db: db,
     da: da,
     createdAt: createdAt,
@@ -194,6 +228,8 @@ class Routine {
     music: music,
     danceStepTimes: danceStepTimes,
     danceStepCells: danceStepCells,
+    startCell: startCell,
+    finishCell: finishCell,
     db: db,
     da: da,
     createdAt: now,
@@ -217,6 +253,8 @@ class Routine {
     music: music,
     danceStepTimes: danceStepTimes ?? this.danceStepTimes,
     danceStepCells: danceStepCells ?? this.danceStepCells,
+    startCell: startCell,
+    finishCell: finishCell,
     db: db ?? this.db,
     da: da ?? this.da,
     createdAt: createdAt,
@@ -234,6 +272,8 @@ class Routine {
       other.music == music &&
       listEqual(other.danceStepTimes, danceStepTimes) &&
       listEqual(other.danceStepCells, danceStepCells) &&
+      other.startCell == startCell &&
+      other.finishCell == finishCell &&
       other.db == db &&
       other.da == da &&
       other.createdAt == createdAt &&
@@ -249,6 +289,8 @@ class Routine {
     music,
     Object.hashAll(danceStepTimes),
     Object.hashAll(danceStepCells),
+    startCell,
+    finishCell,
     db,
     da,
     createdAt,
